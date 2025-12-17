@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CENA H4X INJECTOR V2</title>
+    <style>
+        /* RESET & FONTS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #050505;
+            background-image: radial-gradient(circle at 50% 50%, #0d1b2a 0%, #000000 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: white;
+        }
+
+        /* MAIN CONTAINER */
+        .injector-container {
+            width: 380px;
+            height: 650px;
+            background: rgba(15, 20, 30, 0.95);
+            border: 1px solid #304050;
+            border-radius: 25px;
+            box-shadow: 0 0 40px rgba(0, 195, 255, 0.15);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        /* HEADER */
+        .header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid #2a3b4c;
+            background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 100%);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(0, 195, 255, 0.8);
+        }
+
+        .header span { color: #00c3ff; }
+
+        .status-pill {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 4px 12px;
+            background: rgba(0, 195, 255, 0.1);
+            border: 1px solid rgba(0, 195, 255, 0.3);
+            border-radius: 20px;
+            font-size: 11px;
+            color: #00c3ff;
+            font-weight: 600;
+            min-width: 150px;
+        }
+
+        .status-pill.expired {
+            color: #ff3333;
+            border-color: #ff3333;
+            background: rgba(255, 51, 51, 0.1);
+        }
+
+        /* CONTENT AREA */
+        .content {
+            flex: 1;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+        }
+
+        /* LOGIN FORM */
+        .login-view {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+            gap: 15px;
+            transition: opacity 0.5s;
+        }
+
+        .input-field {
+            width: 100%;
+            background: #0a0e14;
+            border: 1px solid #2a3b4c;
+            padding: 15px;
+            border-radius: 12px;
+            color: #00c3ff;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+            text-align: center;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .input-field:focus {
+            border-color: #00c3ff;
+            box-shadow: 0 0 15px rgba(0, 195, 255, 0.2);
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #0077ff, #00c3ff);
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: 0.2s;
+            box-shadow: 0 5px 20px rgba(0, 195, 255, 0.3);
+        }
+
+        .btn-main:active { transform: scale(0.98); }
+        .btn-main:disabled {
+            background: #2a3b4c;
+            color: #555;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-logout {
+            margin-top: 10px;
+            background: transparent;
+            border: 1px solid #333;
+            color: #666;
+            font-size: 10px;
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .btn-logout:hover { border-color: #ff3333; color: #ff3333; }
+        
+        .btn-reset {
+            background: transparent;
+            border: none;
+            color: #333;
+            font-size: 9px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+        .btn-reset:hover { color: #666; }
+
+        /* INJECTOR VIEW */
+        .injector-view {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .hack-option {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid transparent;
+            transition: 0.2s;
+        }
+
+        .hack-option:hover {
+            border-color: rgba(0, 195, 255, 0.3);
+            background: rgba(0, 195, 255, 0.05);
+        }
+
+        /* SWITCH */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #1a2530;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: #00c3ff; }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* CONSOLE & PROGRESS */
+        .console-log {
+            margin-top: auto;
+            height: 100px;
+            background: #000;
+            border-radius: 8px;
+            padding: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 10px;
+            color: #00ff88;
+            overflow-y: auto;
+            border: 1px solid #222;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background: #1a2530;
+            margin-top: 15px;
+            border-radius: 2px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: #00c3ff;
+            box-shadow: 0 0 10px #00c3ff;
+            transition: width 0.1s;
+        }
+
+        .footer {
+            padding: 15px;
+            text-align: center;
+            font-size: 10px;
+            color: #444;
+            border-top: 1px solid #1a2530;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 40px rgba(0, 195, 255, 0.15); }
+            50% { box-shadow: 0 0 60px rgba(0, 195, 255, 0.3); }
+            100% { box-shadow: 0 0 40px rgba(0, 195, 255, 0.15); }
+        }
+        .pulsing { animation: pulse 2s infinite; }
+        
+        .key-hint { font-size: 9px; color: #444; text-align: center; margin-top: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="injector-container pulsing">
+        <div class="header">
+            <h1>CENA <span>H4X</span></h1>
+            <div id="status-pill" class="status-pill">WAITING FOR KEY</div>
+        </div>
+
+        <div class="content">
+            <!-- LOGIN SCREEN -->
+            <div class="login-view" id="loginView">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Python-logo-notext.svg/1200px-Python-logo-notext.svg.png" 
+                         style="width: 50px; opacity: 0.8; filter: hue-rotate(180deg) drop-shadow(0 0 5px #00c3ff);" 
+                         alt="Logo">
+                    <p style="font-size: 12px; color: #666; margin-top: 10px;">PLEASE LOGIN !</p>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="keyInput" class="input-field" placeholder="ENTER LICENSE KEY">
+                </div>
+
+                <button class="btn-main" onclick="processLogin()">INITIALIZE</button>
+                
+                <div class="progress-container" id="loginProgress">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                
+                <p id="authStatus" style="text-align: center; font-size: 11px; color: #444; min-height: 15px;"></p>
+                
+                <div class="key-hint" onclick="alert('Buy To Cena')">Buy Keys</div>
+                <button class="btn-reset" onclick="resetAllData()">[RESET HWID]</button>
+            </div>
+
+            <!-- INJECTOR SCREEN -->
+            <div class="injector-view" id="injectorView">
+                <div class="hack-option">
+                    <span class="hack-label">AIMBOT HEAD</span>
+                    <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+                </div>
+                <div class="hack-option">
+                    <span class="hack-label">AIMDRAG</span>
+                    <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+                </div>
+                <div class="hack-option">
+                    <span class="hack-label">AIMFOV</span>
+                    <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+                </div>
+                <div class="hack-option">
+                    <span class="hack-label">ESP</span>
+                    <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+                </div>
+
+                <div class="console-log" id="console">
+                    <div class="log-entry">> Welcome To CENA H4X</div>
+                    <div class="log-entry">> Connected to server</div>
+                </div>
+
+                <button class="btn-main" id="injectBtn" onclick="startInjection()">INJECT</button>
+                <button class="btn-logout" onclick="logout()">LOGOUT</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            VERSION 2.0 | CENA H4X INJECTOR
+        </div>
+    </div>
+
+    <script>
+        // DOM ELEMENTS
+        const loginView = document.getElementById('loginView');
+        const injectorView = document.getElementById('injectorView');
+        const progressBar = document.getElementById('progressBar');
+        const progressContainer = document.getElementById('loginProgress');
+        const authStatus = document.getElementById('authStatus');
+        const statusPill = document.getElementById('status-pill');
+        const keyInput = document.getElementById('keyInput');
+
+        // STORAGE KEYS
+        const SESSION_KEY = 'cena_session_v2';
+        const USED_KEYS_LIST = 'cena_used_keys_list';
+
+        // key systems/license
+        const VALID_KEYS = {
+            "TES KEY":  10 * 1000,              // 10 Seconds
+            "CENA-1DAY":  24 * 60 * 60 * 1000,    // 1 Day
+            "CENAHAX-1DAY":  24 * 60 * 60 * 1000,    // 1 Day
+            "CENA-3DAY":  3 * 24 * 60 * 60 * 1000,// 3 Days
+            "CENAHAX-3DAY":  3 * 24 * 60 * 60 * 1000,// 3 Days
+            "CENA-7DAY":  7 * 24 * 60 * 60 * 1000,// 7 Days
+            "CENAHAX-7DAY":  7 * 24 * 60 * 60 * 1000,// 7 Days
+            "CENA-30DAY": 30 * 24 * 60 * 60 * 1000,// 30 Days
+            "CENAHAX-30DAY": 30 * 24 * 60 * 60 * 1000,// 30 Days
+            "CENA-VVIP":  "PERMANENT"             // Permanent
+        };
+
+        let timerInterval;
+
+        // INITIALIZATION
+        window.onload = () => {
+            checkSession();
+        };
+
+        // 1. CHECK LOCAL STORAGE
+        function checkSession() {
+            const session = localStorage.getItem(SESSION_KEY);
+            if (session) {
+                const data = JSON.parse(session);
+                
+                // If permanent
+                if (data.type === 'PERMANENT') {
+                    openInjector("LIFETIME SUBSCRIPTION");
+                    return;
+                }
+
+                // If time based
+                const now = Date.now();
+                if (now < data.expiry) {
+                    openInjector("RESTORING SESSION...", data.expiry);
+                } else {
+                    localStorage.removeItem(SESSION_KEY); // Expired
+                    statusPill.innerText = "SESSION EXPIRED";
+                    statusPill.classList.add('expired');
+                }
+            }
+        }
+
+        // 2. PROCESS LOGIN
+        function processLogin() {
+            const input = keyInput.value.trim().toUpperCase();
+            
+            // A. Check if Key Exists in DB
+            if (!VALID_KEYS.hasOwnProperty(input)) {
+                showError("ERROR: KEY INVALID / NOT FOUND");
+                return;
+            }
+
+            // B. Check if Key is already used (Redeemed)
+            const usedKeys = JSON.parse(localStorage.getItem(USED_KEYS_LIST) || "[]");
+            if (usedKeys.includes(input)) {
+                showError("ERROR: KEY ALREADY USED");
+                return;
+            }
+
+            // Start Animation
+            document.querySelector('.btn-main').disabled = true;
+            progressContainer.style.display = 'block';
+            authStatus.style.color = "#00c3ff";
+            
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                    saveAndLaunch(input);
+                } else {
+                    width += Math.random() * 15;
+                    if(width > 100) width = 100;
+                    progressBar.style.width = width + '%';
+                    authStatus.innerText = width < 50 ? "VERIFYING HWID..." : "CONNECTING TO SERVER...";
+                }
+            }, 150);
+        }
+
+        function showError(msg) {
+            authStatus.style.color = "#ff3333";
+            authStatus.innerText = msg;
+            shakeInput();
+        }
+
+        // 3. SAVE TO STORAGE, MARK USED, & LAUNCH
+        function saveAndLaunch(key) {
+            const duration = VALID_KEYS[key];
+            let sessionData = {};
+
+            // 1. Mark key as used
+            const usedKeys = JSON.parse(localStorage.getItem(USED_KEYS_LIST) || "[]");
+            usedKeys.push(key);
+            localStorage.setItem(USED_KEYS_LIST, JSON.stringify(usedKeys));
+
+            // 2. Create Session
+            if (duration === "PERMANENT") {
+                sessionData = { type: 'PERMANENT', start: Date.now() };
+                openInjector("LIFETIME ACTIVE");
+            } else {
+                const expiryTime = Date.now() + duration;
+                sessionData = { type: 'TIMED', expiry: expiryTime };
+                openInjector("SESSION ACTIVE", expiryTime);
+            }
+
+            localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+        }
+
+        // 4. UI TRANSITION & TIMER
+        function openInjector(msg, expiryTime = null) {
+            loginView.style.display = 'none';
+            injectorView.style.display = 'flex';
+            setTimeout(() => { injectorView.style.opacity = '1'; }, 100);
+
+            if (expiryTime) {
+                startCountdown(expiryTime);
+            } else {
+                statusPill.innerText = "LIFETIME KEY";
+            }
+        }
+
+        function startCountdown(expiryTime) {
+            clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                const now = Date.now();
+                const distance = expiryTime - now;
+
+                if (distance < 0) {
+                    clearInterval(timerInterval);
+                    logout("EXPIRED");
+                } else {
+                    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                    statusPill.innerText = `EXP: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+                    
+                    if (distance < 10000) {
+                        statusPill.style.color = "#ff3333";
+                        statusPill.style.borderColor = "#ff3333";
+                    }
+                }
+            }, 1000);
+        }
+
+        function logout() {
+            localStorage.removeItem(SESSION_KEY);
+            location.reload();
+        }
+
+        function resetAllData() {
+            if(confirm("RESET HWID? THIS FEATURE IS RISK FOR UR PHONE")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        function shakeInput() {
+            keyInput.style.borderColor = "#ff3333";
+            keyInput.animate([
+                { transform: 'translateX(0)' },
+                { transform: 'translateX(-10px)' },
+                { transform: 'translateX(10px)' },
+                { transform: 'translateX(0)' }
+            ], { duration: 300 });
+            setTimeout(() => keyInput.style.borderColor = "#2a3b4c", 1000);
+        }
+        
+        function startInjection() {
+            const btn = document.getElementById('injectBtn');
+            btn.innerText = "PROCESSING...";
+            btn.disabled = true;
+            setTimeout(() => {
+                btn.innerText = "INJECTED";
+                btn.style.background = "#00ff88";
+                btn.style.color = "black";
+                const consoleLog = document.getElementById('console');
+                const div = document.createElement('div');
+                div.innerText = "> Cheat Succesfully Injected To Free Fire.";
+                div.style.color = "#00ff88";
+                consoleLog.appendChild(div);
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
